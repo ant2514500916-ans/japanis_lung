@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مختبر اللغة اليابانية - المجموعة</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --accent-2: #f43f5e;
+    --text: #f8fafc; --muted: #94a3b8; --border: #334155; --success: #22c55e; --warn: #f59e0b;
+  }
+  body.light {
+    --bg: #f1f5f9; --card: #ffffff; --accent: #0284c7; --accent-2: #e11d48;
+    --text: #0f172a; --muted: #475569; --border: #cbd5e1; --success: #16a34a; --warn: #d97706;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Sans JP", sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; transition: 0.2s; }
+  .container { max-width: 1180px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  header h1 { font-size: 1.35rem; color: var(--accent); }
+  .header-controls, .auth-box, .auth-inputs, .top-nav, .tabs, .nav-footer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill, .btn, input, select { border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.88rem; }
+  .pill { padding: 6px 12px; border-radius: 999px; }
+  .btn { padding: 8px 12px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: bold; }
+  .btn.success { background: var(--success); color: #fff; border-color: var(--success); font-weight: bold; }
+  .btn.danger { border-color: var(--accent-2); color: var(--accent-2); }
+  .voice-status, .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; justify-content: space-between; }
+  .voice-status { font-size: 0.84rem; color: var(--muted); }
+  .auth-inputs input { padding: 8px 10px; width: 150px; }
+  .nav-btn, .tab-btn { flex: 1; min-width: 120px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: bold; cursor: pointer; }
+  .nav-btn.active, .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .search-input { padding: 8px 12px; min-width: 200px; outline: none; }
+  .char-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; background: var(--card); padding: 10px; border-radius: 14px; border: 1px solid var(--border); max-height: 200px; overflow-y: auto; }
+  .char-chip { min-width: 52px; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; text-align: center; position: relative; }
+  .char-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .char-chip.learned::after { content: "✓"; position: absolute; top: 2px; left: 4px; font-size: 0.65rem; color: var(--success); }
+  .char-chip .jp { font-size: 1.2rem; display: block; }
+  .char-chip .rm { font-size: 0.66rem; opacity: 0.85; }
+  .main-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
+  @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .char-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .big-char-box { display: flex; align-items: center; gap: 12px; }
+  .big-char { font-size: 4rem; width: 102px; height: 102px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-radius: 16px; border: 2px solid var(--accent); }
+  .section-title { font-size: 0.98rem; color: var(--accent); margin: 14px 0 8px; }
+  .word-list, .feed { display: flex; flex-direction: column; gap: 8px; }
+  .word-item, .msg { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .word-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .sentence-box { background: var(--bg); border: 1px solid var(--border); border-right: 4px solid var(--accent); border-radius: 12px; padding: 12px; }
+  .nav-footer { justify-content: space-between; margin-top: 14px; }
+  .canvas-wrap { position: relative; width: 100%; max-width: 350px; aspect-ratio: 1 / 1; margin: 10px auto; background: #fff; border-radius: 16px; overflow: hidden; border: 3px solid var(--accent); touch-action: none; }
+  .canvas-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, transparent 49.5%, rgba(225,29,72,.3) 50%, transparent 50.5%), linear-gradient(to bottom, transparent 49.5%, rgba(225,29,72,.3) 50%, transparent 50.5%); }
+  .canvas-guide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12rem; color: rgba(15,23,42,.14); pointer-events: none; user-select: none; }
+  canvas { position: relative; z-index: 2; width: 100%; height: 100%; touch-action: none; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .challenge-box { background: var(--bg); border: 1px dashed var(--warn); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .feed { max-height: 320px; overflow-y: auto; margin-top: 10px; }
+  .msg-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🇯🇵 مختبر اللغة اليابانية</h1>
+    <div class="header-controls">
+      <div class="pill" id="userBadge">زائر</div>
+      <div class="pill" id="pointsBadge">النقاط: 0</div>
+      <div class="pill" id="progressText">التقدم: 0 / 0</div>
+      <button class="btn" id="themeBtn">الوضع: تلقائي</button>
+    </div>
+  </header>
+
+  <div class="auth-box">
+    <div class="auth-inputs" id="authForm">
+      <input type="text" id="authUser" placeholder="اسم مستخدم بسيط">
+      <input type="password" id="authPass" placeholder="كلمة سر سريعة">
+      <button class="btn primary" id="loginBtn">دخول</button>
+      <button class="btn" id="registerBtn">حساب جديد</button>
+    </div>
+    <div class="hidden" id="loggedControls">
+      <button class="btn danger" id="logoutBtn">خروج</button>
+    </div>
+    <div style="font-size:0.8rem; color:var(--muted);" id="syncBadge">جاري الربط...</div>
+  </div>
+
+  <div class="voice-status" id="voiceStatus">جاهز لتشغيل الأصوات من مكتبة audio-bank.js</div>
+
+  <div class="top-nav">
+    <button class="nav-btn active" data-view="learn">📖 التعلّم والرسم</button>
+    <button class="nav-btn" data-view="quiz">🧠 اختبارات</button>
+    <button class="nav-btn" data-view="community">🏆 التحديات والجات العام</button>
+  </div>
+
+  <section id="view-learn">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center;">
+      <div class="tabs" style="flex:1; margin-bottom:0;">
+        <button class="tab-btn active" data-tab="hiragana" id="tabHira">هيراغانا</button>
+        <button class="tab-btn" data-tab="katakana" id="tabKata">كاتاكانا</button>
+        <button class="tab-btn" data-tab="kanji" id="tabKanji">كانجي</button>
+      </div>
+      <input type="search" class="search-input" id="searchInput" placeholder="بحث بحرف أو لفظ أو معنى...">
+    </div>
+
+    <div class="char-strip" id="charStrip"></div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <div class="char-header">
+          <div class="big-char-box">
+            <div class="big-char" id="displayChar">あ</div>
+            <div>
+              <h2 id="displayRomaji" style="color:var(--accent);">a</h2>
+              <p id="displayArabicSound" style="color:var(--muted);"></p>
+              <p id="displayMeaning"></p>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn primary" id="speakCharBtn">🔊 استمع للحرف</button>
+            <button class="btn" id="markLearnedBtn">✓ تحديد كمتعلَّم</button>
+          </div>
+        </div>
+        <div class="section-title">📚 كلمات أمثلة</div>
+        <div class="word-list" id="wordList"></div>
+        <div class="section-title">💬 جملة تطبيقية</div>
+        <div class="sentence-box">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <div id="sentenceJp" style="font-size:1.15rem;"></div>
+            <button class="btn" id="speakSentenceBtn">🔊</button>
+          </div>
+          <div id="sentenceRm" style="color:var(--accent); font-size:0.85rem; direction:ltr; text-align:right;"></div>
+          <div id="sentenceAr" style="font-size:0.92rem;"></div>
+        </div>
+        <div class="nav-footer">
+          <button class="btn" id="prevBtn">→ السابق</button>
+          <button class="btn primary" id="nextBtn">التالي ←</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3>✍️ لوحة الرسم اليدوي</h3>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" id="toggleGuideBtn">إخفاء الدليل</button>
+            <button class="btn danger" id="clearCanvasBtn">مسح</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas-grid"></div>
+          <div class="canvas-guide" id="canvasGuide">あ</div>
+          <canvas id="drawCanvas"></canvas>
+        </div>
+        <div style="display:flex; justify-content:center; gap:14px; color:var(--muted); font-size:0.88rem;">
+          <label>سمك: <input type="range" id="penSize" min="4" max="22" value="10"></label>
+          <label>لون: <input type="color" id="penColor" value="#0f172a"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-quiz" class="hidden">
+    <div class="panel" style="max-width:720px; margin:0 auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3>🧠 اختبار سريع</h3>
+        <select id="quizScope" style="padding:6px 10px;">
+          <option value="all">كل الأقسام</option>
+          <option value="hiragana">هيراغانا</option>
+          <option value="katakana">كاتاكانا</option>
+          <option value="kanji">كانجي</option>
+        </select>
+      </div>
+      <div style="margin-top:16px; text-align:center;">
+        <div style="color:var(--muted);">ما هو لفظ هذا الحرف؟</div>
+        <div id="quizChar" style="font-size:4.5rem; margin:10px 0; color:var(--accent);">あ</div>
+        <button class="btn" id="quizSpeakBtn">🔊 استمع</button>
+      </div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div id="quizFeedback" style="margin-top:12px; font-weight:bold;"></div>
+      <div style="margin-top:14px;"><button class="btn primary" id="nextQuizBtn">سؤال جديد ←</button></div>
+    </div>
+  </section>
+
+  <section id="view-community" class="hidden">
+    <div class="main-grid">
+      <div class="panel">
+        <h3>⚡ تحدي الموقع (أول حل = +1 نقطة)</h3>
+        <div class="challenge-box" id="challengeBox"></div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="challengeAnswer" placeholder="اكتب إجابتك..." style="flex:1; padding:9px 12px;">
+          <button class="btn success" id="submitChallengeBtn">إرسال</button>
+        </div>
+        <div id="challengeStatus" style="margin-top:8px; font-size:0.9rem;"></div>
+        <div class="section-title">🏅 ترتيب الأصدقاء</div>
+        <div id="leaderboard"></div>
+      </div>
+
+      <div class="panel">
+        <h3>💬 الجات العام (مفتوح للجميع)</h3>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <input type="text" id="chatInput" placeholder="اكتب رسالة للجميع..." style="flex:1; padding:9px 12px;">
+          <button class="btn primary" id="sendChatBtn">إرسال</button>
+        </div>
+        <div class="feed" id="chatFeed"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./audio-bank.js"></script>
+<script src="./kanji-data.js"></script>
+<script>
+const SUPABASE_URL = "https://ppxgfxoigbaelfqeyxsq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_F3YJcYGPg9iF8O24bCGjOA_9GDsNGsI";
+const sb = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+const HIRA_BASE = [
+  ["あ","a","آ"],["い","i","إي"],["う","u","أو"],["え","e","إيه"],["お","o","أو"],
+  ["か","ka","كا"],["き","ki","كي"],["く","ku","كو"],["け","ke","كيه"],["こ","ko","كو"],
+  ["さ","sa","سا"],["し","shi","شي"],["す","su","سو"],["せ","se","سيه"],["そ","so","سو"],
+  ["た","ta","تا"],["ち","chi","تشي"],["つ","tsu","تسو"],["て","te","تيه"],["と","to","تو"],
+  ["な","na","نا"],["に","ni","ني"],["ぬ","nu","نو"],["ね","ne","نيه"],["の","no","نو"],
+  ["は","ha","ها"],["ひ","hi","هي"],["ふ","fu","فو"],["へ","he","هيه"],["ほ","ho","هو"],
+  ["ま","ma","ما"],["み","mi","مي"],["む","mu","مو"],["め","me","ميه"],["も","mo","مو"],
+  ["や","ya","يا"],["ゆ","yu","يو"],["よ","yo","يو"],
+  ["ら","ra","را"],["り","ri","ري"],["る","ru","رو"],["れ","re","ريه"],["ろ","ro","رو"],
+  ["わ","wa","وا"],["を","wo","أو"],["ん","n","ن"]
+];
+const KATA_CHARS = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
+const DATA = {
+  hiragana: HIRA_BASE.map(([char, romaji, ar]) => ({ char, romaji, ar, words:[{jp:char+char,rm:romaji+romaji,ar:"مثال"}], sentence:{jp:`これは ${char} です。`,rm:`Kore wa ${romaji} desu.`,ar:`هذا ${romaji}.`} })),
+  katakana: HIRA_BASE.map(([_, romaji, ar], i) => ({ char:KATA_CHARS[i], romaji, ar, words:[{jp:KATA_CHARS[i]+KATA_CHARS[i],rm:romaji+romaji,ar:"مثال"}], sentence:{jp:`これは ${KATA_CHARS[i]} です。`,rm:`Kore wa ${romaji} desu.`,ar:`هذا ${romaji}.`} })),
+  kanji: [{ char:"日", romaji:"nichi / hi", ar:"شمس / يوم", meaning:"شمس أو يوم", words:[{jp:"日本",rm:"nihon",ar:"اليابان"}], sentence:{jp:"今日、日本語を べんきょうします。",rm:"Kyou...",ar:"اليوم أدرس اليابانية."} }]
+};
+if (Array.isArray(window.EXTRA_KANJI)) {
+  const seen = new Set(DATA.kanji.map(x => x.char));
+  window.EXTRA_KANJI.forEach(item => { if (item && item.char && !seen.has(item.char)) { seen.add(item.char); DATA.kanji.push(item); } });
+}
+
+// Theme
+let themeMode = localStorage.getItem("jp_theme_mode") || "auto";
+const mq = window.matchMedia("(prefers-color-scheme: light)");
+function applyTheme() {
+  document.body.classList.toggle("light", themeMode === "light" || (themeMode === "auto" && mq.matches));
+  document.getElementById("themeBtn").textContent = themeMode === "auto" ? "الوضع: تلقائي" : themeMode === "light" ? "الوضع: نهاري" : "الوضع: ليلي";
+}
+mq.addEventListener("change", applyTheme);
+document.getElementById("themeBtn").onclick = () => { themeMode = themeMode === "auto" ? "light" : themeMode === "light" ? "dark" : "auto"; localStorage.setItem("jp_theme_mode", themeMode); applyTheme(); };
+applyTheme();
+
+// Auth & Profile state
+let currentUser = localStorage.getItem("jp_user") || null;
+let profile = { username: null, points: 0, learned: {}, solved_challenges: [] };
+let allProfiles = [];
+
+function syncBadge() {
+  document.getElementById("userBadge").textContent = currentUser ? `👤 ${currentUser}` : "زائر";
+  document.getElementById("pointsBadge").textContent = `النقاط: ${profile.points || 0}`;
+  document.getElementById("authForm").classList.toggle("hidden", !!currentUser);
+  document.getElementById("loggedControls").classList.toggle("hidden", !currentUser);
+  document.getElementById("syncBadge").textContent = sb ? "🟢 متصل بـ Supabase" : "🟡 تعذر تحميل مكتبة Supabase";
+}
+
+async function fetchProfiles() {
+  if (!sb) return;
+  const { data } = await sb.from("jp_profiles").select("*").order("points", { ascending: false });
+  allProfiles = data || [];
+  if (currentUser) {
+    const mine = allProfiles.find(p => p.username === currentUser);
+    if (mine) profile = mine;
+  }
+  renderLeaderboard();
+  renderChallenge();
+  updateCounts();
+  renderStrip();
+  renderCard();
+  syncBadge();
+}
+
+async function saveProfile() {
+  if (!currentUser || !sb) return;
+  await sb.from("jp_profiles").update({
+    points: profile.points || 0,
+    learned: profile.learned || {},
+    solved_challenges: profile.solved_challenges || [],
+    updated_at: new Date().toISOString()
+  }).eq("username", currentUser);
+}
+
+document.getElementById("registerBtn").onclick = async () => {
+  const u = document.getElementById("authUser").value.trim();
+  const p = document.getElementById("authPass").value.trim();
+  if (!u || !p) return alert("اكتب اسم مستخدم وكلمة سر.");
+  if (!sb) return alert("تعذر الاتصال بـ Supabase.");
+  const { data: existing } = await sb.from("jp_profiles").select("username").eq("username", u).maybeSingle();
+  if (existing) return alert("الاسم مستخدم، اختر اسماً آخر.");
+  const { error } = await sb.from("jp_profiles").insert({ username: u, passcode: p, points: 0, learned: {}, solved_challenges: [] });
+  if (error) return alert("تعذر إنشاء الحساب.");
+  currentUser = u; localStorage.setItem("jp_user", u);
+  await fetchProfiles();
+};
+
+document.getElementById("loginBtn").onclick = async () => {
+  const u = document.getElementById("authUser").value.trim();
+  const p = document.getElementById("authPass").value.trim();
+  if (!sb) return alert("تعذر الاتصال بـ Supabase.");
+  const { data } = await sb.from("jp_profiles").select("*").eq("username", u).maybeSingle();
+  if (!data || data.passcode !== p) return alert("اسم المستخدم أو كلمة السر غير صحيحة.");
+  currentUser = u; localStorage.setItem("jp_user", u);
+  profile = data;
+  await fetchProfiles();
+};
+
+document.getElementById("logoutBtn").onclick = () => {
+  currentUser = null; localStorage.removeItem("jp_user");
+  profile = { username: null, points: 0, learned: {}, solved_challenges: [] };
+  syncBadge(); updateCounts(); renderStrip(); renderCard();
+};
+
+// Nav
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["learn", "quiz", "community"].forEach(v => document.getElementById("view-" + v).classList.toggle("hidden", v !== btn.dataset.view));
+    if (btn.dataset.view === "quiz") buildQuizQuestion();
+    if (btn.dataset.view === "community") { renderChallenge(); fetchMessages(); fetchProfiles(); }
+  };
+});
+
+// Learn & Canvas
+let currentTab = "hiragana", currentIndex = 0, searchQuery = "", showGuide = true;
+const voiceStatus = document.getElementById("voiceStatus");
+function speakJapanese(text, type = "phrase") {
+  if (typeof AudioBank !== "undefined") AudioBank.play(text, type, m => voiceStatus.textContent = m);
+}
+function updateCounts() {
+  document.getElementById("tabHira").textContent = `هيراغانا (${DATA.hiragana.length})`;
+  document.getElementById("tabKata").textContent = `كاتاكانا (${DATA.katakana.length})`;
+  document.getElementById("tabKanji").textContent = `كانجي (${DATA.kanji.length})`;
+  const total = DATA.hiragana.length + DATA.katakana.length + DATA.kanji.length;
+  const done = Object.values(profile.learned || {}).filter(Boolean).length;
+  document.getElementById("progressText").textContent = `التقدم: ${done} / ${total}`;
+}
+function renderStrip() {
+  const strip = document.getElementById("charStrip"); strip.innerHTML = "";
+  const q = searchQuery.trim().toLowerCase();
+  const list = DATA[currentTab].map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => !q || item.char.includes(q) || (item.romaji || "").toLowerCase().includes(q) || (item.ar || "").toLowerCase().includes(q));
+  if (!list.length) { strip.innerHTML = `<div style="color:var(--muted);">لا نتائج</div>`; return; }
+  if (!list.some(x => x.idx === currentIndex)) currentIndex = list[0].idx;
+  list.forEach(({ item, idx }) => {
+    const b = document.createElement("button");
+    b.className = "char-chip" + (idx === currentIndex ? " active" : "") + ((profile.learned || {})[`${currentTab}_${item.char}`] ? " learned" : "");
+    b.innerHTML = `<span class="jp">${item.char}</span><span class="rm">${(item.romaji || "").split(" ")[0]}</span>`;
+    b.onclick = () => { currentIndex = idx; renderStrip(); renderCard(); clearCanvas(); };
+    strip.appendChild(b);
+  });
+}
+function renderCard() {
+  const item = DATA[currentTab][currentIndex]; if (!item) return;
+  document.getElementById("displayChar").textContent = item.char;
+  document.getElementById("displayRomaji").textContent = item.romaji || "";
+  document.getElementById("displayArabicSound").textContent = item.ar ? `اللفظ: ${item.ar}` : "";
+  document.getElementById("displayMeaning").textContent = item.meaning ? `المعنى: ${item.meaning}` : "";
+  document.getElementById("canvasGuide").textContent = item.char;
+  const isLearned = !!(profile.learned || {})[`${currentTab}_${item.char}`];
+  const mk = document.getElementById("markLearnedBtn");
+  mk.textContent = isLearned ? "✓ تم التعلم" : "✓ تحديد كمتعلَّم";
+  mk.className = isLearned ? "btn success" : "btn";
+  const wl = document.getElementById("wordList"); wl.innerHTML = "";
+  (item.words || []).forEach(w => {
+    const d = document.createElement("div"); d.className = "word-item";
+    d.innerHTML = `<div><strong>${w.jp}</strong> <span style="color:var(--accent);">(${w.rm || ""})</span><div style="color:var(--muted);font-size:0.88rem;">${w.ar || ""}</div></div><button class="btn">🔊</button>`;
+    d.querySelector("button").onclick = () => speakJapanese(w.jp, "phrase");
+    wl.appendChild(d);
+  });
+  const s = item.sentence || {};
+  document.getElementById("sentenceJp").textContent = s.jp || "";
+  document.getElementById("sentenceRm").textContent = s.rm || "";
+  document.getElementById("sentenceAr").textContent = s.ar || "";
+}
+document.getElementById("searchInput").oninput = e => { searchQuery = e.target.value; renderStrip(); renderCard(); };
+document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); currentTab = b.dataset.tab; currentIndex = 0; renderStrip(); renderCard(); clearCanvas();
+});
+document.getElementById("speakCharBtn").onclick = () => speakJapanese(DATA[currentTab][currentIndex].char, "char");
+document.getElementById("speakSentenceBtn").onclick = () => speakJapanese(DATA[currentTab][currentIndex].sentence.jp, "phrase");
+document.getElementById("markLearnedBtn").onclick = async () => {
+  if (!currentUser) return alert("سجّل دخولك أولاً لحفظ تقدمك.");
+  const k = `${currentTab}_${DATA[currentTab][currentIndex].char}`;
+  profile.learned = profile.learned || {};
+  profile.learned[k] = !profile.learned[k];
+  updateCounts(); renderStrip(); renderCard();
+  await saveProfile();
+};
+document.getElementById("prevBtn").onclick = () => { const n = DATA[currentTab].length; currentIndex = (currentIndex - 1 + n) % n; renderStrip(); renderCard(); clearCanvas(); };
+document.getElementById("nextBtn").onclick = () => { const n = DATA[currentTab].length; currentIndex = (currentIndex + 1) % n; renderStrip(); renderCard(); clearCanvas(); };
+document.getElementById("toggleGuideBtn").onclick = e => { showGuide = !showGuide; document.getElementById("canvasGuide").style.display = showGuide ? "flex" : "none"; e.target.textContent = showGuide ? "إخفاء الدليل" : "إظهار الدليل"; };
+
+const canvas = document.getElementById("drawCanvas"), ctx = canvas.getContext("2d");
+let drawing = false;
+function resizeCanvas() { const r = canvas.getBoundingClientRect(); if (!r.width) return; canvas.width = r.width * devicePixelRatio; canvas.height = r.height * devicePixelRatio; ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); ctx.lineCap = "round"; ctx.lineJoin = "round"; }
+function getPos(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+canvas.onpointerdown = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineWidth = document.getElementById("penSize").value; ctx.strokeStyle = document.getElementById("penColor").value; };
+canvas.onpointermove = e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+window.onpointerup = () => drawing = false;
+function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+document.getElementById("clearCanvasBtn").onclick = clearCanvas;
+window.onresize = resizeCanvas;
+
+// Quiz
+let quizAns = "";
+function buildQuizQuestion() {
+  const scope = document.getElementById("quizScope").value;
+  const pool = scope === "all" ? [...DATA.hiragana, ...DATA.katakana, ...DATA.kanji] : DATA[scope];
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  quizAns = target.romaji.split(" ")[0];
+  document.getElementById("quizChar").textContent = target.char;
+  document.getElementById("quizFeedback").textContent = "";
+  const opts = new Set([quizAns]);
+  while (opts.size < 4 && opts.size < pool.length) opts.add(pool[Math.floor(Math.random() * pool.length)].romaji.split(" ")[0]);
+  const box = document.getElementById("quizOptions"); box.innerHTML = "";
+  [...opts].sort(() => Math.random() - 0.5).forEach(opt => {
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = opt;
+    b.onclick = async () => {
+      const ok = opt === quizAns;
+      document.getElementById("quizFeedback").textContent = ok ? "✅ إجابة صحيحة!" : `❌ الصحيح: ${quizAns}`;
+      if (ok && currentUser) { profile.points = (profile.points || 0) + 1; syncBadge(); await saveProfile(); }
+    };
+    box.appendChild(b);
+  });
+}
+document.getElementById("quizSpeakBtn").onclick = () => speakJapanese(document.getElementById("quizChar").textContent, "char");
+document.getElementById("nextQuizBtn").onclick = buildQuizQuestion;
+document.getElementById("quizScope").onchange = buildQuizQuestion;
+
+// Challenges & Public Chat
+const dayNum = Math.floor(Date.now() / 86400000);
+const CHALLENGES = [
+  { id: `day_${dayNum}_a`, prompt: "ما لفظ الحرف (あ) بالروماجي؟", answer: "a" },
+  { id: `day_${dayNum}_ki`, prompt: "ما لفظ الحرف (き) بالروماجي؟", answer: "ki" },
+  { id: `day_${dayNum}_shi`, prompt: "ما لفظ الحرف (シ) بالروماجي؟", answer: "shi" }
+];
+function currentChallenge() { return CHALLENGES[dayNum % CHALLENGES.length]; }
+function renderChallenge() {
+  const c = currentChallenge();
+  const winner = allProfiles.find(p => Array.isArray(p.solved_challenges) && p.solved_challenges.includes(c.id));
+  document.getElementById("challengeBox").innerHTML = `<strong>تحدي اليوم:</strong> ${c.prompt}<div style="margin-top:6px;font-size:0.85rem;color:var(--muted);">${winner ? "🏆 الفائز الأول: " + winner.username : "⏳ لم يحله أحد بعد — كن الأول!"}</div>`;
+}
+document.getElementById("submitChallengeBtn").onclick = async () => {
+  if (!currentUser) return alert("سجّل دخولك أولاً.");
+  if (!sb) return alert("تعذر الاتصال بـ Supabase.");
+  const c = currentChallenge();
+  const ans = document.getElementById("challengeAnswer").value.trim().toLowerCase();
+  if (ans !== c.answer) return (document.getElementById("challengeStatus").textContent = "❌ خطأ، حاول مرة ثانية.");
+  await fetchProfiles();
+  const winner = allProfiles.find(p => Array.isArray(p.solved_challenges) && p.solved_challenges.includes(c.id));
+  if (winner) return (document.getElementById("challengeStatus").textContent = `ℹ️ سبقك ${winner.username} بحل هذا التحدي.`);
+  profile.solved_challenges = [...(profile.solved_challenges || []), c.id];
+  profile.points = (profile.points || 0) + 1;
+  await saveProfile();
+  await sb.from("jp_messages").insert({ username: "الموقع", text: `🏆 ${currentUser} حلّ تحدي اليوم أولاً وحصل على نقطة!` });
+  document.getElementById("challengeStatus").textContent = "✅ مبروك! أُضيفت لك نقطة.";
+  await fetchProfiles(); await fetchMessages();
+};
+function renderLeaderboard() {
+  document.getElementById("leaderboard").innerHTML = allProfiles.length
+    ? allProfiles.map((p, i) => `<div class="msg"><strong>#${i + 1} ${p.username}</strong> — ${p.points} نقطة</div>`).join("")
+    : `<div style="color:var(--muted);">لا توجد حسابات بعد.</div>`;
+}
+async function fetchMessages() {
+  if (!sb) return;
+  const { data } = await sb.from("jp_messages").select("*").order("id", { ascending: false }).limit(80);
+  document.getElementById("chatFeed").innerHTML = (data || []).map(m =>
+    `<div class="msg"><div class="msg-meta">${m.username} • ${new Date(m.created_at).toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" })}</div><div>${m.text}</div></div>`
+  ).join("");
+}
+document.getElementById("sendChatBtn").onclick = async () => {
+  const text = document.getElementById("chatInput").value.trim();
+  if (!text) return;
+  if (!sb) return alert("تعذر الاتصال بـ Supabase.");
+  await sb.from("jp_messages").insert({ username: currentUser || "زائر", text });
+  document.getElementById("chatInput").value = "";
+  await fetchMessages();
+};
+
+syncBadge(); updateCounts(); renderStrip(); renderCard(); renderChallenge();
+setTimeout(resizeCanvas, 60);
+fetchProfiles(); fetchMessages();
+setInterval(() => { fetchProfiles(); fetchMessages(); }, 8000);
+</script>
+</body>
+</html>
